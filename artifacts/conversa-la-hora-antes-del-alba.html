@@ -30,6 +30,8 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid va
 .b-dawn{background:var(--dawn);color:#24161f;font-weight:600}
 .b-ghost{background:transparent;color:inherit;border-color:currentColor}
 .hero a{color:#f6c9b9}
+.vozwrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:#ead7cf}
+.vozwrap select{font:15px Inter,system-ui,sans-serif;min-height:40px;max-width:100%;border-radius:10px;border:1px solid #7a5a80;background:#2a1830;color:#fbeee6;padding:0 10px}
 main{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 120px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .chip{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left;border-radius:22px;padding:8px 14px}
@@ -77,6 +79,10 @@ textarea{flex:1;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);backgr
       <button type="button" class="b-dawn speak-only" id="playIntro">Escuchar la presentación</button>
       <button type="button" class="b-ghost speak-only" id="stopAll" hidden>Detener voz</button>
     </div>
+    <div class="vozwrap speak-only" id="vozWrap" hidden>
+      <label for="voz">Voz</label>
+      <select id="voz"></select>
+    </div>
   </div>
 </header>
 
@@ -123,9 +129,32 @@ let sample = null, busy = false, ctrl = null;
 
 const synth = window.speechSynthesis;
 const canSpeak = !!(synth && window.SpeechSynthesisUtterance);
+const FEMALE = /elvira|ximena|dalia|helena|laura|lucia|lucía|paulina|m[oó]nica|marisol|sabina|paloma|elena|isabel|camila|valentina|salome|salomé|renata|larissa|triana|vera|abril|irene|estrella|beatriz|female|mujer|google espa/i;
+const MALE = /jorge|diego|juan|pablo|alvaro|álvaro|carlos|enrique|ra[uú]l|gonzalo|tom[aá]s|\bmale\b|hombre/i;
+const VOICE_KEY = "conversa-voz";
+function esVoices(){
+  return (canSpeak ? synth.getVoices() : []).filter(v => /^es/i.test(v.lang));
+}
+function score(v){
+  let s = 0;
+  if(FEMALE.test(v.name)) s += 10;
+  if(MALE.test(v.name)) s -= 20;
+  if(/natural|neural|online|premium|enhanced/i.test(v.name)) s += 6;
+  if(/google/i.test(v.name)) s += 3;
+  if(/es[-_](ES|MX|US|419|CO|AR|CL)/i.test(v.lang)) s += 1;
+  return s;
+}
 function esVoice(){
-  const vs = canSpeak ? synth.getVoices() : [];
-  return vs.find(v => /^es(-|_)/i.test(v.lang) && /google|natural|premium|enhanced/i.test(v.name)) || vs.find(v => /^es/i.test(v.lang)) || null;
+  const vs = esVoices();
+  let saved = null; try{ saved = localStorage.getItem(VOICE_KEY); }catch(e){}
+  return vs.find(v => v.name === saved) || vs.slice().sort((a, b) => score(b) - score(a))[0] || null;
+}
+function fillVoices(){
+  const sel = $("voz"); if(!sel) return;
+  const vs = esVoices().slice().sort((a, b) => score(b) - score(a));
+  $("vozWrap").hidden = vs.length < 2;
+  const cur = esVoice();
+  sel.replaceChildren(...vs.map(v => { const o = new Option(`${v.name} (${v.lang})`, v.name); o.selected = cur && v.name === cur.name; return o; }));
 }
 function speak(text){
   if(!canSpeak) return;
@@ -135,7 +164,8 @@ function speak(text){
     const v = esVoice();
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p.trim());
-      u.lang = v ? v.lang : "es-ES"; if(v) u.voice = v; u.rate = 0.98;
+      u.lang = v ? v.lang : "es-ES"; if(v) u.voice = v;
+      u.rate = 0.92; u.pitch = 1.18; u.volume = 1;
       if(i === parts.length - 1) u.onend = () => { $("stopAll").hidden = true; };
       synth.speak(u);
     });
@@ -143,7 +173,14 @@ function speak(text){
   }catch(e){ $("stopAll").hidden = true; }
 }
 if(!canSpeak){ document.querySelectorAll(".speak-only").forEach(b => b.hidden = true); }
-else if(synth.onvoiceschanged !== undefined){ synth.onvoiceschanged = () => {}; synth.getVoices(); }
+else {
+  if(synth.onvoiceschanged !== undefined) synth.onvoiceschanged = fillVoices;
+  fillVoices();
+  $("voz").addEventListener("change", (e) => {
+    try{ localStorage.setItem(VOICE_KEY, e.target.value); }catch(err){}
+    speak("Hola, así sueno ahora. ¿Te cuento algo sobre Alba?");
+  });
+}
 $("playIntro").addEventListener("click", () => speak(INTRO));
 $("stopAll").addEventListener("click", () => { if(canSpeak) synth.cancel(); $("stopAll").hidden = true; });
 
