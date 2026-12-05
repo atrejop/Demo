@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversa: La hora antes del alba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: íntima, literaria, serena; una sobremesa en la casa de la esquina.
+   IDEA: la mesa con lugares reservados: cada pregunta es una carta, cada respuesta una cinta.
+   PICTURE: horizonte de la hora antes del alba sobre la silueta de la casona.
+   COLOUR and TYPE: berenjena nocturna, rosa de amanecer, papel; Cormorant Garamond + Inter.
+   LAYOUT: cabecera con el horizonte, conversación en una columna, voz al alcance. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1ea,#1b1220);--ink:light-dark(#24161f,#f3e9e2);--muted:light-dark(#6d5a63,#bba9b1);
+--panel:light-dark(#fffaf4,#261a2b);--line:light-dark(#e3d6cc,#3b2c40);--dawn:#e3917c;--plum:light-dark(#4a2a4f,#d8b4dc);
+--me:light-dark(#efe2d6,#33233a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.hero{position:relative;color:#fbeee6;background:#1f1326;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;max-width:860px;margin:0 auto;padding:clamp(36px,6vw,72px) max(5vw,16px) clamp(90px,12vw,140px)}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0;text-wrap:balance}
+.hero p{max-width:60ch;margin:12px 0 0;color:#ead7cf}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:999px;padding:0 18px;border:1px solid transparent}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
+.b-dawn{background:var(--dawn);color:#24161f;font-weight:600}
+.b-ghost{background:transparent;color:inherit;border-color:currentColor}
+.hero a{color:#f6c9b9}
+main{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 120px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left;border-radius:22px;padding:8px 14px}
+.chip:hover{border-color:var(--dawn)}
+.log{display:flex;flex-direction:column;gap:16px}
+.msg{padding:14px 18px;border-radius:14px;max-width:100%}
+.msg.me{background:var(--me);align-self:flex-end;max-width:85%}
+.msg.ai{background:var(--panel);border:1px solid var(--line)}
+.msg.ai .who{font:italic 500 18px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--plum);margin-bottom:6px}
+.msg .txt{white-space:pre-wrap}
+.msg .tools{display:flex;gap:8px;margin-top:10px}
+.msg .tools button{min-height:36px;font-size:14px;padding:0 14px;background:transparent;border-color:var(--line);color:var(--ink)}
+.msg.err{border-color:#c2554b;color:light-dark(#9b2f27,#f0a49b)}
+.empty{color:var(--muted);font-style:italic}
+form{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:24px 0 16px;margin-top:20px;display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:none;min-height:48px;max-height:180px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.off{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){#sun{transition:transform 1.6s ease-out}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1f1326"/><stop offset=".55" stop-color="#4a2a4f"/><stop offset=".85" stop-color="#b8606a"/><stop offset="1" stop-color="#e3917c"/>
+      </linearGradient>
+      <radialGradient id="glow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#f6c9a0" stop-opacity=".85"/><stop offset="1" stop-color="#f6c9a0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="420" fill="url(#sky)"/>
+    <g id="sun" style="transform:translateY(30px)"><ellipse cx="640" cy="400" rx="460" ry="170" fill="url(#glow)"/><circle cx="640" cy="372" r="40" fill="#f8d9b8" opacity=".9"/></g>
+    <path d="M0 360 Q200 330 420 350 T820 340 T1200 352 V420 H0Z" fill="#2a1830"/>
+    <g fill="#160d1b" transform="translate(760,0)">
+      <path d="M90 420V318l70-46 70 46v102z"/><rect x="230" y="300" width="150" height="120"/><path d="M220 302l85-42 85 42z"/>
+      <rect x="120" y="340" width="16" height="22" fill="#f3c48f" opacity=".85"/><rect x="262" y="330" width="16" height="22" fill="#f3c48f" opacity=".6"/>
+    </g>
+    <path d="M0 400 H1200 V420 H0z" fill="#160d1b"/>
+  </svg>
+  <div class="in">
+    <h1>Conversa sobre <i>La hora antes del alba</i></h1>
+    <p>Pregunta lo que quieras sobre la novela de Isabel Allende, Premio Planeta 2026: Alba, Miguel, la casa de la esquina, la dictadura o su vínculo con <i>La casa de los espíritus</i>.</p>
+    <div class="actions">
+      <button type="button" class="b-dawn speak-only" id="playIntro">Escuchar la presentación</button>
+      <button type="button" class="b-ghost speak-only" id="stopAll" hidden>Detener voz</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="off" id="offNote" hidden>Las preguntas a Claude no están disponibles en esta vista. La presentación hablada sigue funcionando si tu navegador tiene voz en español.</div>
+  <div class="chips" id="chips">
+    <button type="button" class="chip">¿Quién es Alba Trueba y qué le ocurrió?</button>
+    <button type="button" class="chip">¿Qué papel tienen las once cintas de Miguel?</button>
+    <button type="button" class="chip">¿Hay que haber leído La casa de los espíritus?</button>
+    <button type="button" class="chip">¿Qué contexto histórico retrata la novela?</button>
+    <button type="button" class="chip">¿En qué se diferencia del realismo mágico de la primera novela?</button>
+    <button type="button" class="chip">¿Quién es Tránsito Soto?</button>
+  </div>
+  <div class="log" id="log" aria-live="polite"><p class="empty" id="empty">Elige una pregunta o escribe la tuya.</p></div>
+  <form id="ask">
+    <label for="q" hidden>Tu pregunta</label>
+    <textarea id="q" rows="1" placeholder="Escribe tu pregunta sobre la novela…"></textarea>
+    <button type="submit" class="b-dawn" id="send">Preguntar</button>
+  </form>
+  <p class="note">Las respuestas las genera Claude a partir de la ficha de la novela y de su conocimiento general; pueden contener errores. Lo que no consta en la ficha se indica como tal.</p>
+</main>
+
+<script>
+{
+const CONTEXTO = `FICHA DE LA NOVELA (fuente verificada):
+- Título: La hora antes del alba. Autora: Isabel Allende. Ganó el Premio Planeta 2026 (75.ª edición), fallado el 15 de octubre de 2026 en Barcelona; dotación 1.000.000 €. Finalista: Sergio Hernández con «La añoranza» (200.000 €).
+- Se presentó al concurso con el título «Los que faltan» y el seudónimo Luz Ventura. Publicada por Planeta el 4 de noviembre de 2026; 352 páginas. Con este premio Allende pasa de Plaza & Janés (su sello desde 1982) a Planeta.
+- Es la continuación cronológica de La casa de los espíritus (1982). Han pasado 44 años entre ambas publicaciones, pero la trama arranca justo después del final de la primera novela, en plena dictadura militar de un país sudamericano inspirado en Chile.
+- Trama: Alba Trueba, nieta del patriarca Esteban Trueba, regresa embarazada a la gran casa de la esquina tras sobrevivir a la cárcel y la tortura. Muerto su abuelo, queda sola al frente de la casona. Espera noticias de Miguel, su primer amor, militante de izquierda; no sabe si sobrevivió ni si volverá. Fuera de la casa acecha su antiguo captor y torturador, que quiere vengarse y hacerle pagar los pecados de su abuelo.
+- Estructura polifónica y tono más realista, menos fantástico que la primera entrega: (1) las cartas de Alba, a modo de diario íntimo, donde vuelca miedos, recuerdos y su sanación, convirtiéndose en cronista de la época; (2) las once cintas de Miguel, transcripciones de grabaciones en las que se confiesa ante un compañero de militancia y que iluminan el destino de la resistencia clandestina; (3) la red de apoyo: el nacimiento de su hija, un amigo incondicional, la posibilidad de un nuevo amor, figuras del pasado como Tránsito Soto y los espíritus de sus ancestras, cuyos lugares aún se reservan en la mesa; (4) un embajador estadounidense que llega a investigar atentados y desapariciones y expone la dimensión política de los crímenes del régimen.
+- Temas: reconstrucción tras el trauma (recuperar el control del propio cuerpo, relato y futuro sin quedar en el papel de víctima); memoria histórica y genealogía femenina (la escritura contra el olvido y como homenaje a las mujeres de la familia); maternidad y esperanza frente a la represión.
+- Recepción crítica mixta: se valora el cierre del ciclo de los Trueba; algunas reseñas le reprochan que pierde la magia de la primera entrega y que por momentos se hace pesada.`;
+
+const INSTRUCCIONES = `Eres un guía literario que conversa en español sobre la novela «La hora antes del alba» de Isabel Allende. Responde con precisión y en un tono cálido y claro, en 2 a 4 párrafos breves, sin listas largas ni formato Markdown. Usa ante todo la ficha que sigue. Puedes añadir conocimiento general verificable sobre La casa de los espíritus, Isabel Allende o la dictadura chilena, señalándolo como contexto. Si algo no consta en la ficha (por ejemplo, el desenlace o detalles de capítulos concretos), dilo claramente en lugar de inventarlo. Si la pregunta no tiene que ver con la novela, reconduce la conversación con amabilidad.
+
+${CONTEXTO}`;
+
+const INTRO = "La hora antes del alba es la novela con la que Isabel Allende ganó el Premio Planeta 2026, en su septuagésima quinta edición. Es la continuación de La casa de los espíritus y cierra el universo de la familia Trueba. La historia arranca justo después del final de aquella novela, en plena dictadura. Alba Trueba regresa embarazada a la casa de la esquina, tras sobrevivir a la cárcel y la tortura. Su abuelo ha muerto, Miguel, su primer amor, sigue desaparecido, y su antiguo torturador acecha fuera de la casa. Allende la cuenta a varias voces: las cartas de Alba, las once cintas de Miguel y la investigación de un embajador estadounidense. Es una novela sobre reconstruirse tras el trauma, sobre la memoria y sobre la esperanza de empezar de nuevo. Pregúntame lo que quieras sobre ella.";
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), q = $("q"), send = $("send"), form = $("ask");
+const turns = [];
+let sample = null, busy = false, ctrl = null;
+
+const synth = window.speechSynthesis;
+const canSpeak = !!(synth && window.SpeechSynthesisUtterance);
+function esVoice(){
+  const vs = canSpeak ? synth.getVoices() : [];
+  return vs.find(v => /^es(-|_)/i.test(v.lang) && /google|natural|premium|enhanced/i.test(v.name)) || vs.find(v => /^es/i.test(v.lang)) || null;
+}
+function speak(text){
+  if(!canSpeak) return;
+  try{
+    synth.cancel();
+    const parts = text.match(/[^.!?¿¡]+[.!?]*|[¿¡][^?!]+[?!]/g) || [text];
+    const v = esVoice();
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p.trim());
+      u.lang = v ? v.lang : "es-ES"; if(v) u.voice = v; u.rate = 0.98;
+      if(i === parts.length - 1) u.onend = () => { $("stopAll").hidden = true; };
+      synth.speak(u);
+    });
+    $("stopAll").hidden = false;
+  }catch(e){ $("stopAll").hidden = true; }
+}
+if(!canSpeak){ document.querySelectorAll(".speak-only").forEach(b => b.hidden = true); }
+else if(synth.onvoiceschanged !== undefined){ synth.onvoiceschanged = () => {}; synth.getVoices(); }
+$("playIntro").addEventListener("click", () => speak(INTRO));
+$("stopAll").addEventListener("click", () => { if(canSpeak) synth.cancel(); $("stopAll").hidden = true; });
+
+function bubble(role, text){
+  $("empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "msg " + (role === "user" ? "me" : "ai");
+  if(role !== "user"){ const w = document.createElement("div"); w.className = "who"; w.textContent = "Guía de lectura"; d.append(w); }
+  const t = document.createElement("div"); t.className = "txt"; t.textContent = text; d.append(t);
+  log.append(d);
+  d.scrollIntoView({block:"nearest", behavior:"smooth"});
+  return {d, t};
+}
+function addTools(d, getText){
+  if(!canSpeak) return;
+  const bar = document.createElement("div"); bar.className = "tools";
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "Escuchar respuesta";
+  b.addEventListener("click", () => speak(getText()));
+  bar.append(b); d.append(bar);
+}
+
+async function ask(question){
+  question = question.trim();
+  if(!question || busy || !sample) return;
+  busy = true; send.disabled = true; q.value = ""; autosize();
+  bubble("user", question);
+  turns.push({role:"user", content: question});
+  const {d, t} = bubble("ai", "Pensando…");
+  const input = turns.map((m, i) => i === 0 ? {role:"user", content: INSTRUCCIONES + "\n\nPREGUNTA: " + m.content} : m);
+  ctrl = new AbortController();
+  try{
+    const res = await sample(input, {cache:false, signal: ctrl.signal, onText: ({text}) => { t.textContent = text; }});
+    const answer = (res && res.text) || t.textContent;
+    t.textContent = answer + (res && res.truncated ? " […]" : "");
+    turns.push({role:"assistant", content: answer});
+    addTools(d, () => t.textContent);
+  }catch(e){
+    turns.pop();
+    d.classList.add("err");
+    const code = e && e.code;
+    t.textContent = code === "not_granted" ? "No se concedió permiso para consultar a Claude." :
+      code === "rate_limited" ? "Demasiadas preguntas seguidas. Espera un momento y vuelve a intentarlo." :
+      code === "cancelled" ? "Pregunta cancelada." : "No se pudo obtener respuesta. Inténtalo de nuevo.";
+    if(code === "not_granted"){ $("offNote").hidden = false; form.hidden = true; $("chips").hidden = true; }
+  }finally{
+    busy = false; send.disabled = false; ctrl = null;
+  }
+}
+
+function autosize(){ q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 180) + "px"; }
+q.addEventListener("input", autosize);
+q.addEventListener("keydown", (e) => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ask(q.value); } });
+form.addEventListener("submit", (e) => { e.preventDefault(); ask(q.value); });
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => ask(c.textContent)));
+
+form.hidden = true; $("chips").hidden = true;
+const sunEl = $("sun");
+requestAnimationFrame(() => { sunEl.style.transform = "translateY(0)"; });
+(async () => {
+  try{ sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; }catch(e){ sample = null; }
+  if(sample){ form.hidden = false; $("chips").hidden = false; }
+  else { $("offNote").hidden = false; }
+})();
+}
+</script>
+</body>
+</html>
